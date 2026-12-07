@@ -1,0 +1,22 @@
+1. Overview
+
+app_offline.py is a 100% offline Streamlit web application that converts UiPath Studio packages (.nupkg or .zip) into Microsoft Power Automate Desktop (PAD) Classic Robin scripts without any LLM calls, API keys, or internet connectivity.
+
+Instead of probabilistic AI generation, the engine uses:
+
+Deterministic XML AST parsing & tag dispatch in Python (xml.etree.ElementTree)
+Regex-based .NET/VB.NET-to-Robin transpilation
+Rule-driven migration diagnostics via JSON rules
+Static syntax & schema validation via Node.js (check-flows.js) against the PAD Action Knowledge Base
+Local SQLite caching for verified "Golden Flows" and training dataset exports
+2. Associated Files Inventory
+File	Role	Interaction with app_offline.py
+run_offline.bat	Windows Launcher	Starts streamlit run app_offline.py --server.port 8505.
+app_offline.py	Streamlit Web UI	Entry point providing sidebar package loading and 3 tabs (Converter, Golden DB, Templates).
+robin_converter.py	AST Transpiler & Validator Wrapper	Imported directly for deep_scan_project, xaml_to_robin, validate_robin, analyze_xaml_diagnostics, and generate_template_robin.
+robin_db.py	SQLite Persistence Layer	Imported directly for Golden Flow caching, activity pattern listing, and dataset export.
+robin_database.db	SQLite Database	Stores golden_flows, activity_patterns, and system_method_patterns tables.
+migration_rules.json	Diagnostic Rules Config	Read by analyze_xaml_diagnostics() to flag unsupported/enterprise UiPath activities.
+check-flows.js	Static PAD Syntax Checker	Executed via node by validate_robin() to catch paste-breaking Robin errors.
+PAD_Robin_ActionKB.json	PAD Action Schema KB	Passed to check-flows.js to validate action IDs, parameters, enums, and error handling.
+data/ (golden_training_openai.jsonl, golden_training_alpaca.json)	Input & Export Folder	Default sidebar directory for .nupkg/.zip packages and destination for exported AI training datasets.
